@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}تسک‌های آماده{% endblock %}
+{% block content %}
+<div id="tasks-root">
+  <div class="tasks-head">
+    <h1>تسک‌های آماده</h1>
+    <button class="btn btn-primary" id="task-new" hidden>➕ تسک جدید</button>
+  </div>
+  <p class="hint" id="tasks-intro">
+    اینجا همه‌ی تسک‌ها را می‌بینید. «نمایش دستور» متن واقعی اسکریپت را نشان می‌دهد.
+    <span class="admin-only" hidden>ادمین‌ها می‌توانند هر تسک را ویرایش، کپی، مخفی یا بازگردانی کنند و تسک جدید بسازند.</span>
+  </p>
+
+  <div class="filterbar">
+    <input type="search" id="tf-q" placeholder="جستجو در نام، توضیح و متن دستور…">
+    <select id="tf-cat"><option value="">همه‌ی دسته‌ها</option></select>
+    <select id="tf-flag">
+      <option value="">همه</option>
+      <option value="danger">⚠️ حساس</option>
+      <option value="modified">ویرایش‌شده</option>
+      <option value="custom">سفارشی</option>
+      <option value="hidden">مخفی</option>
+    </select>
+    <span class="hint" id="tf-count"></span>
+  </div>
+
+  <div id="tasks-list"></div>
+</div>
+
+<dialog id="dlg-task" class="dlg-wide">
+  <h3 id="te-title">ویرایش تسک</h3>
+  <div class="te-grid">
+    <label>نام تسک<input type="text" id="te-name" maxlength="100"></label>
+    <label>دسته<input type="text" id="te-cat" list="te-cats" maxlength="40"></label>
+    <datalist id="te-cats"></datalist>
+    <label>Shell
+      <select id="te-shell"><option value="powershell">PowerShell</option><option value="cmd">CMD</option></select>
+    </label>
+    <label>timeout (ثانیه، ۰ = پیش‌فرض)<input type="number" id="te-timeout" min="0" max="900" value="0"></label>
+    <label class="te-wide">توضیح<textarea id="te-desc" rows="2" maxlength="500"></textarea></label>
+    <label class="te-check te-wide"><input type="checkbox" id="te-danger"> عملیات حساس است (قبل از اجرا تأیید دوباره می‌خواهد)</label>
+  </div>
+
+  <h4>پارامترها <button class="btn btn-sm" id="te-addparam" type="button">➕ افزودن</button></h4>
+  <p class="hint">در متن دستور با <code dir="ltr">%%KEY%%</code> استفاده می‌شود. پارامتر را داخل <code dir="ltr">'...'</code> بگذارید یا برایش pattern (regex کامل) بنویسید؛ مقدارِ شامل <code dir="ltr">'</code> و <code dir="ltr">`</code> همیشه رد می‌شود.</p>
+  <div class="te-params-wrap">
+    <table class="tbl te-params" id="te-params">
+      <thead><tr><th>کلید</th><th>برچسب</th><th>پیش‌فرض</th><th>pattern (اختیاری)</th><th>الزامی</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h4>متن دستور</h4>
+  <textarea id="te-cmd" dir="ltr" rows="16" spellcheck="false"></textarea>
+  <p class="hint">Tab = ۲ فاصله. هر Format-Table/Format-List را با <code dir="ltr">| Out-String -Width 220</code> تمام کنید.</p>
+
+  <div class="te-test">
+    <b>اجرای آزمایشی (بدون ذخیره)</b>
+    <div class="modal-actions">
+      <select id="te-host"></select>
+      <button class="btn" id="te-test" type="button">▶ اجرا روی این کلاینت</button>
+      <span class="hint">پارامترها با مقدار پیش‌فرض‌شان اجرا می‌شوند.</span>
+    </div>
+    <pre id="te-out" dir="ltr" hidden></pre>
+  </div>
+
+  <div class="te-versions" id="te-versions-box" hidden>
+    <select id="te-versions"></select>
+    <button class="btn btn-sm" id="te-loadver" type="button">بارگذاری آن نسخه در ویرایشگر</button>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn btn-primary" id="te-save" type="button">💾 ذخیره</button>
+    <button class="btn" id="te-cancel" type="button">انصراف</button>
+    <span class="hint" id="te-msg"></span>
+  </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ c.hostname }} — کنسول مدیریت ریموت{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>💻 {{ c.hostname }}
+    {% if c.status == 'online' %}<span class="chip chip-online">آنلاین</span>
+    {% elif c.status == 'offline' %}<span class="chip chip-offline">آفلاین</span>
+    {% else %}<span class="chip chip-unknown">نامشخص</span>{% endif %}
+  </h1>
+  <a class="btn" href="{{ url_for('dashboard') }}">← بازگشت به داشبورد</a>
+</div>
+
+<div class="cards">
+  <div class="card"><div class="card-k">سیستم‌عامل</div><div class="card-v">{{ c.os or '—' }} {{ c.os_ver }}</div></div>
+  <div class="card"><div class="card-k">آخرین بوت</div><div class="card-v">{{ c.boot_time or '—' }}</div></div>
+  <div class="card"><div class="card-k">CPU</div><div class="card-v">{{ (c.cpu ~ '%') if c.cpu is not none else '—' }}</div></div>
+  <div class="card"><div class="card-k">RAM (آزاد / کل)</div><div class="card-v">{% if c.ram_total %}{{ c.ram_free }} / {{ c.ram_total }} GB{% else %}—{% endif %}</div></div>
+  <div class="card"><div class="card-k">دیسک C آزاد</div><div class="card-v">{% if c.disk_c_total %}{{ c.disk_c_free }} از {{ c.disk_c_total }} GB{% else %}—{% endif %}</div></div>
+  <div class="card"><div class="card-k">آنتی‌ویروس</div><div class="card-v">{{ c.av_name or '—' }}</div></div>
+  <div class="card"><div class="card-k">OU</div><div class="card-v">{{ c.ou or '—' }}</div></div>
+  <div class="card"><div class="card-k">آخرین بازدید موفق</div><div class="card-v">{{ c.last_seen or 'هرگز' }}</div></div>
+</div>
+
+{% if c.last_error %}
+<div class="flash flash-error">
+  <b>آخرین خطا:</b> <code dir="ltr">{{ c.last_error[:400] }}</code>
+  {% set d = c.diag | from_json %}
+  {% if d %}
+    <div class="problem-body">
+      <div><b>تشخیص:</b> {{ d.title }} — {{ d.cause }}</div>
+      <div><b>راه‌حل:</b> {{ d.fix }}</div>
+    </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="toolbar">
+  <button class="btn" id="btn-refresh-info">🔄 دریافت مشخصات تازه</button>
+</div>
+
+<h2>ترمینال PowerShell</h2>
+<div class="term" id="term" dir="ltr" title="برای شروع داخل ترمینال کلیک کنید">
+  <div class="term-screen" id="term-screen"></div>
+  <div class="term-inputline">
+    <span class="term-prompt" id="term-prompt">PS&gt; </span>
+    <textarea id="term-input" rows="1" spellcheck="false" autocomplete="off"
+              autocapitalize="off" autocorrect="off" disabled></textarea>
+  </div>
+</div>
+<div class="toolbar term-tools">
+  <button class="btn btn-sm" id="term-clear">🧹 پاک‌کردن صفحه (Ctrl+L)</button>
+  <button class="btn btn-sm" id="term-reset">♻️ نشست جدید (برگشت به پوشه‌ی پیش‌فرض)</button>
+  <span class="hint">Enter = اجرا · Shift+Enter = خط جدید · ↑/↓ = تاریخچه · Tab = تکمیل خودکار</span>
+</div>
+
+<details class="taskcat">
+  <summary>اجرای دستور چندخطی یا CMD (روش قدیمی)</summary>
+<div class="custom-run">
+  <select id="custom-shell">
+    <option value="powershell">PowerShell</option>
+    <option value="cmd">CMD</option>
+  </select>
+  <textarea id="custom-command" rows="5" dir="ltr"
+            placeholder="Get-Process | Sort-Object WS -Descending | Select -First 10"></textarea>
+  <button class="btn btn-primary" id="custom-run">▶ اجرا روی این کلاینت</button>
+</div>
+
+</details>
+
+<div id="remote-box">
+  <h2>🖥️ کنترل از راه دور (صفحه‌ی کاربر)</h2>
+  <p class="hint">برای دیدن/کنترل صفحه‌ی کاربرِ واردشده از <b>RDP Shadow</b> داخلی ویندوز استفاده می‌شود: سشن‌ها را بخوانید و فایل راه‌انداز را روی <b>کامپیوتر خودتان</b> اجرا کنید (نیاز به mstsc و دسترسی ادمین روی کلاینت).
+  برای کنترل بدون پرسش از کاربر، یک‌بار تسک «فعال‌کردن سیاست RDP Shadow» را روی این کلاینت اجرا کنید. هر راه‌اندازی در لاگ ممیزی ثبت می‌شود.</p>
+  <div class="task-actions">
+    <button class="btn btn-primary" id="remote-load">🔎 خواندن سشن‌های کاربران</button>
+    <a class="btn" id="remote-rdp" href="#">🔌 اتصال RDP عادی (.rdp)</a>
+  </div>
+  <div id="remote-sessions"></div>
+
+  <h3>UltraVNC</h3>
+  <p class="hint">برای کامپیوترهایی که RDP Shadow ندارند (مثل ویندوز Home) یا وقتی UltraVNC نصب شده است. کنسول <b>پورت واقعی</b> UltraVNC را از خود کلاینت می‌خواند
+  (اگر مثلاً RealVNC پورت 5900 را گرفته باشد، UltraVNC روی 5901 است) و فایل راه‌اندازِ Viewer می‌سازد. فایل را روی کامپیوتر خودتان اجرا کنید؛ UltraVNC Viewer باید آنجا نصب باشد.</p>
+  <div class="task-actions">
+    <button class="btn btn-primary" id="vnc-check">🔎 بررسی UltraVNC این کلاینت</button>
+    <a class="btn" href="/packages">📦 نصب UltraVNC (بسته‌ها)</a>
+  </div>
+  <div id="vnc-out"></div>
+</div>
+
+<div id="inv-box">
+  <h2>🧾 موجودی این کلاینت</h2>
+  <p id="inv-summary" class="hint">…</p>
+  <div class="task-actions"><button class="btn btn-sm" id="inv-now">🔄 به‌روزرسانی موجودی</button><a class="btn btn-sm" id="inv-full" href="/inventory">مشاهده‌ی کامل</a></div>
+</div>
+
+<h2>تسک‌های آماده</h2>
+{% for cat, items in tasks.items() %}
+  <details class="taskcat" {% if loop.first %}open{% endif %}>
+    <summary>{{ cat }} ({{ items | length }})</summary>
+    <div class="taskgrid">
+      {% for t in items %}
+        <button class="taskbtn {{ 'danger' if t.danger }}" data-task="{{ t.id }}"
+                title="{{ t.desc }}">{{ t.name }}{% if t.danger %} ⚠️{% endif %}</button>
+      {% endfor %}
+    </div>
+  </details>
+{% endfor %}
+
+<h2>خروجی</h2>
+<div class="console-wrap"><pre id="output" dir="ltr">آماده اجرای دستور…</pre></div>
+
+<h2>۱۵ اجرای اخیر روی این کلاینت</h2>
+<div id="recent-runs">
+<table class="tbl">
+  <thead><tr><th>زمان</th><th>تسک</th><th>کاربر</th><th>وضعیت</th><th></th></tr></thead>
+  <tbody>
+  {% for r in recent %}
+    <tr>
+      <td>{{ r.exec_time }}</td>
+      <td>{{ r.task_name }}</td>
+      <td>{{ r.user }}</td>
+      <td>{% if r.status == 'ok' %}<span class="chip chip-online">موفق</span>
+          {% elif r.status == 'failed' %}<span class="chip chip-red">ناموفق</span>
+          {% elif r.status == 'running' %}<span class="chip chip-gray">در حال اجرا</span>
+          {% else %}<span class="chip chip-gray">در صف</span>{% endif %}</td>
+      <td><a href="{{ url_for('history_detail', eid=r.execution_id) }}">جزئیات</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">هنوز چیزی روی این کلاینت اجرا نشده است.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<dialog id="dlg-params">
+  <h3 id="params-title">پارامترهای تسک</h3>
+  <div id="params-fields"></div>
+  <div class="modal-actions">
+    <button class="btn btn-primary" id="params-run">▶ اجرا</button>
+    <button class="btn" data-close>انصراف</button>
+  </div>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>window.HOSTNAME = {{ c.hostname | tojson }};
+window.TASKS = {{ tasks | tojson }};</script>
+{% endblock %}

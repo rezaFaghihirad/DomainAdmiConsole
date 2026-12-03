@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}تاریخچه تسک‌ها{% endblock %}
+{% block content %}
+<h1>تاریخچه تسک‌ها</h1>
+<table class="tbl">
+  <thead><tr><th>#</th><th>زمان</th><th>کاربر</th><th>تسک</th><th>Shell</th><th>اهداف</th><th>موفق</th><th>ناموفق</th><th></th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+    <tr>
+      <td>{{ e.id }}</td>
+      <td>{{ e.created_at }}</td>
+      <td>{{ e.user }}</td>
+      <td>{{ e.task_name }}</td>
+      <td>{{ e.shell }}</td>
+      <td>{{ e.total }}</td>
+      <td><span class="chip chip-online">{{ e.ok }}</span></td>
+      <td><span class="chip {{ 'chip-red' if e.failed else 'chip-gray' }}">{{ e.failed }}</span></td>
+      <td><a href="{{ url_for('history_detail', eid=e.id) }}">جزئیات</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="empty">هنوز هیچ تسکی اجرا نشده است.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

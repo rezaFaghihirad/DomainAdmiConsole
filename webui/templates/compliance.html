@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}سیاست و انطباق{% endblock %}
+{% block content %}
+<div id="page-compliance">
+  <div class="tasks-head"><h1>سیاست و انطباق</h1><button class="btn btn-primary" id="cp-new" hidden>➕ سیاست جدید</button></div>
+  <p class="hint">برای گروهی از کلاینت‌ها یک وضعیت مطلوب تعریف کنید (مثلاً «USB مسدود»، «RDP خاموش»)؛ کنسول به‌طور دوره‌ای بررسی می‌کند، ناسازگارها را گزارش می‌دهد و در صورت فعال‌بودن، خودکار اصلاح می‌کند.
+  کلاینت آفلاین به‌محض آنلاین‌شدن بررسی می‌شود.</p>
+  <div id="cp-list"></div>
+</div>
+{% endblock %}

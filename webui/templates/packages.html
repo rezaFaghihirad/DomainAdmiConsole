@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}نصب نرم‌افزار{% endblock %}
+{% block content %}
+<div id="page-packages">
+  <div class="tasks-head"><h1>نصب نرم‌افزار</h1><button class="btn btn-primary" id="pk-new" hidden>⬆ بسته‌ی جدید</button></div>
+  <p class="hint">فایل MSI/EXE روی سرور کنسول ذخیره می‌شود و کلاینت آن را با لینک امضاشده‌ی کوتاه‌مدت دانلود می‌کند؛ <b>SHA256</b> قبل از اجرا تطبیق داده می‌شود،
+  نصب بی‌صدا انجام و «قانون تشخیص» دوباره سنجیده می‌شود. کلاینت‌ها باید به آدرس عمومی کنسول (PUBLIC_URL) دسترسی شبکه داشته باشند. سقف حجم هر فایل: <span id="pk-max">…</span> مگابایت.</p>
+  <div id="pk-list"></div>
+</div>
+{% endblock %}

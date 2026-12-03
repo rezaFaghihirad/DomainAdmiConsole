@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}خطا{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>⚠️ خطا {{ code }}</h1>
+  <p>{{ msg }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') }}">بازگشت به داشبورد</a>
+</div>
+{% endblock %}

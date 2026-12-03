@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}فعال‌سازی 2FA{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>🔑 فعال‌سازی ورود دومرحله‌ای</h1>
+  <p>حساب <b>{{ username }}</b> ساخته شد. برای فعال‌سازی 2FA، این رمز را در اپ Google Authenticator / Aegis / Microsoft Authenticator ثبت کنید:</p>
+  {% if qr %}<div class="qr">{{ qr | safe }}</div>{% endif %}
+  <div class="secret-box" dir="ltr">{{ secret }}</div>
+  <p class="hint" dir="ltr" style="text-align:left">{{ uri }}</p>
+  <div class="flash flash-warn">⚠️ این رمز فقط همین یک‌بار نمایش داده می‌شود. اگر گم شد، از صفحه‌ی «کاربران» آن را ریست کنید.</div>
+  <a class="btn btn-primary btn-block" href="{{ url_for('login') }}">رفتن به صفحه‌ی ورود</a>
+</div>
+{% endblock %}

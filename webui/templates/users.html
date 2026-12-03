@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}مدیریت کاربران{% endblock %}
+{% block content %}
+<h1>مدیریت کاربران پنل</h1>
+
+{% if new_user %}
+<div class="auth-card">
+  <h2>🔑 رمز 2FA برای {{ new_user.username }}</h2>
+  {% if new_user.qr %}<div class="qr">{{ new_user.qr | safe }}</div>{% endif %}
+  <div class="secret-box" dir="ltr">{{ new_user.secret }}</div>
+  <div class="flash flash-warn">فقط همین یک‌بار نمایش داده می‌شود — به کاربر بدهید تا در اپ Authenticator ثبت کند.</div>
+</div>
+{% endif %}
+{% if new_totp %}
+<div class="auth-card">
+  <h2>🔑 رمز جدید 2FA برای {{ new_totp.username }}</h2>
+  {% if new_totp.qr %}<div class="qr">{{ new_totp.qr | safe }}</div>{% endif %}
+  <div class="secret-box" dir="ltr">{{ new_totp.secret }}</div>
+  <div class="flash flash-warn">فقط همین یک‌بار نمایش داده می‌شود.</div>
+</div>
+{% endif %}
+
+<div class="auth-card wide">
+  <h2>ساخت کاربر جدید</h2>
+  <form method="post" action="{{ url_for('users_create') }}" class="grid-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>نام کاربری</label><input type="text" name="username" required pattern="[A-Za-z0-9_.\-]{3,32}">
+    <label>رمز عبور</label><input type="password" name="password" required minlength="8">
+    <label class="chk"><input type="checkbox" name="is_admin"> ادمین پنل باشد</label>
+    <button class="btn btn-primary">ساخت کاربر + تولید 2FA</button>
+  </form>
+</div>
+
+<table class="tbl">
+  <thead><tr><th>#</th><th>نام کاربری</th><th>ادمین</th><th>فعال</th><th>ساخته‌شده</th><th>آخرین ورود</th><th>عملیات</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.id }}</td>
+      <td>{{ u.username }}</td>
+      <td>{{ '✔' if u.is_admin else '—' }}</td>
+      <td>{{ '✔' if u.active else '✖' }}</td>
+      <td>{{ u.created_at }}</td>
+      <td>{{ u.last_login or '—' }}</td>
+      <td class="actions">
+        <form method="post" action="{{ url_for('users_reset_totp', uid=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm">ریست 2FA</button>
+        </form>
+        <form method="post" action="{{ url_for('users_toggle', uid=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm">{{ 'غیرفعال' if u.active else 'فعال' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('users_delete', uid=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger">حذف</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

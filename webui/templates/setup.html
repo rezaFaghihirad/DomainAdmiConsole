@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}راه‌اندازی اولیه{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>🚀 راه‌اندازی اولیه کنسول</h1>
+  <p class="hint">اولین کاربری که می‌سازید، ادمین کل پنل خواهد بود. بعد از ساخت حساب، کد 2FA یک‌بار نمایش داده می‌شود.</p>
+  {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>نام کاربری ادمین</label>
+    <input type="text" name="username" required autofocus pattern="[A-Za-z0-9_.\-]{3,32}">
+    <label>رمز عبور (حداقل ۸ کاراکتر)</label>
+    <input type="password" name="password" required minlength="8">
+    <label>تکرار رمز عبور</label>
+    <input type="password" name="confirm" required minlength="8">
+    <button class="btn btn-primary btn-block">ساخت ادمین و ادامه</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}ورود — کنسول مدیریت ریموت{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>🔐 ورود به کنسول مدیریت</h1>
+  {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('login', next=request.args.get('next')) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>نام کاربری</label>
+    <input type="text" name="username" required autofocus autocomplete="username">
+    <label>رمز عبور</label>
+    <input type="password" name="password" required autocomplete="current-password">
+    <label>کد دومرحله‌ای (2FA)</label>
+    <input type="text" name="totp" inputmode="numeric" autocomplete="one-time-code"
+           placeholder="۶ رقم از اپ Authenticator">
+    <button class="btn btn-primary btn-block">ورود</button>
+  </form>
+  <p class="hint">ورود با حساب ادمین پنل — ترافیک و هر اقدام در لاگ ممیزی ثبت می‌شود.</p>
+</div>
+{% endblock %}

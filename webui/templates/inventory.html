@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}موجودی{% endblock %}
+{% block content %}
+<div id="page-inventory">
+  <div class="tasks-head"><h1>موجودی سخت‌افزار و نرم‌افزار</h1>
+    <div class="task-actions">
+      <button class="btn btn-primary admin-only" id="inv-collect" hidden>🔄 جمع‌آوری موجودی (همه)</button>
+      <button class="btn admin-only" id="inv-daily" hidden>⏰ جمع‌آوری خودکار روزانه</button>
+      <a class="btn" id="inv-csv" href="#">⬇ خروجی CSV</a>
+    </div></div>
+  <div class="filterbar"><input type="search" id="inv-q" placeholder="جستجو (نام کلاینت، نرم‌افزار، ناشر، سریال…)"></div>
+  <div class="tabs" id="inv-tabs"></div>
+  <div id="inv-body"></div>
+</div>
+{% endblock %}

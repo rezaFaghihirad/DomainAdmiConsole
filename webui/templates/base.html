@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}کنسول مدیریت ریموت دامین{% endblock %}</title>
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.get('uid') %}
+<nav class="topbar">
+  <div class="brand">🖥️ کنسول مدیریت ریموت</div>
+  <div class="navlinks">
+    <a href="{{ url_for('dashboard') }}">داشبورد</a>
+    <a href="{{ url_for('tasks_page') }}">تسک‌های آماده</a>
+    <a href="/schedules">زمان‌بندی</a>
+    <a href="/inventory">موجودی</a>
+    <a href="/compliance">انطباق</a>
+    <a href="/packages">نصب نرم‌افزار</a>
+    <a href="/alerts">هشدارها <span id="nav-alerts" class="nav-badge" hidden></span></a>
+    <a href="{{ url_for('history') }}">تاریخچه تسک‌ها</a>
+    {% if is_admin %}
+      <a href="{{ url_for('users_page') }}">کاربران</a>
+      <a href="{{ url_for('audit_page') }}">لاگ ممیزی</a>
+    {% endif %}
+  </div>
+  <div class="userbox">
+    <span>{{ username }}</span>
+    <form method="post" action="{{ url_for('logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-ghost">خروج</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+<main class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}
+      <div class="flash flash-{{ cat }}">{{ m }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<div id="toast" hidden></div>
+<script>window.CSRF = document.querySelector('meta[name=csrf-token]').content;</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='ops.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

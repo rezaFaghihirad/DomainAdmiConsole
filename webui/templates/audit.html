@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}لاگ ممیزی{% endblock %}
+{% block content %}
+<h1>لاگ ممیزی (Audit Log)</h1>
+<p class="hint">هر ورود، اجرای تسک و تغییر پیکربندی اینجا ثبت می‌شود. این رکوردها پایه‌ی پاسخگویی امنیتی پنل هستند.</p>
+<table class="tbl">
+  <thead><tr><th>#</th><th>زمان</th><th>کاربر</th><th>اقدام</th><th>جزئیات</th><th>IP</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.created_at }}</td>
+      <td>{{ r.user }}</td>
+      <td><code>{{ r.action }}</code></td>
+      <td class="det">{{ r.details }}</td>
+      <td dir="ltr">{{ r.ip }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="empty">لاگی موجود نیست.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

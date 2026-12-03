@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}زمان‌بندی{% endblock %}
+{% block content %}
+<div id="page-schedules">
+  <div class="tasks-head"><h1>زمان‌بندی و صف کارها</h1><button class="btn btn-primary" id="sch-new" hidden>➕ زمان‌بندی جدید</button></div>
+  <p class="hint">هر تسک، جمع‌آوری موجودی، بررسی سیاست یا نصب نرم‌افزار را می‌توان در زمان مشخص، تکرارشونده، یا «به‌محض آنلاین‌شدن هر کلاینت» اجرا کرد.
+  کلاینتِ آفلاین در لحظه‌ی اجرا یا در صف می‌ماند (و بعداً خودکار اجرا می‌شود) یا رد می‌شود. ساعت‌ها بر اساس ساعت سرور کنسول است.</p>
+  <div id="sch-list"></div>
+</div>
+{% endblock %}

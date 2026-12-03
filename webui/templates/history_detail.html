@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}اجرا #{{ e.id }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>اجرا #{{ e.id }} — {{ e.task_name }}</h1>
+  <a class="btn" href="{{ url_for('history') }}">← تاریخچه</a>
+</div>
+<div class="cards">
+  <div class="card"><div class="card-k">کاربر</div><div class="card-v">{{ e.user }}</div></div>
+  <div class="card"><div class="card-k">Shell</div><div class="card-v">{{ e.shell }}</div></div>
+  <div class="card"><div class="card-k">زمان</div><div class="card-v">{{ e.created_at }}</div></div>
+  <div class="card"><div class="card-k">اهداف / موفق / ناموفق</div><div class="card-v">{{ e.total }} / {{ e.ok }} / {{ e.failed }}</div></div>
+  <div class="card"><div class="card-k">وضعیت</div><div class="card-v" id="exec-status">{{ e.status }}</div></div>
+</div>
+<h2>دستور اجراشده</h2>
+<div class="console-wrap"><pre dir="ltr" id="exec-command">{{ e.command }}</pre></div>
+<h2>نتایج به تفکیک کلاینت</h2>
+<table class="tbl" id="targets-table" data-exec="{{ e.id }}" data-running="{{ 1 if e.status == 'running' else 0 }}">
+  <thead><tr><th>کلاینت</th><th>وضعیت</th><th>کد خروج</th><th>شروع</th><th>پایان</th><th>خروجی / خطا</th></tr></thead>
+  <tbody>
+  {% for t in targets %}
+    <tr data-host="{{ t.hostname }}">
+      <td><a href="{{ url_for('client_page', hostname=t.hostname) }}">{{ t.hostname }}</a></td>
+      <td data-f="status">{% if t.status == 'ok' %}<span class="chip chip-online">موفق</span>
+          {% elif t.status == 'failed' %}<span class="chip chip-red">ناموفق</span>
+          {% elif t.status == 'running' %}<span class="chip chip-gray">در حال اجرا…</span>
+          {% else %}<span class="chip chip-gray">در صف</span>{% endif %}</td>
+      <td>{{ t.rc if t.rc is not none else '—' }}</td>
+      <td>{{ t.started_at or '—' }}</td>
+      <td>{{ t.finished_at or '—' }}</td>
+      <td class="outcell">
+        {% set d = t.diag | from_json %}
+        {% if d %}<div class="problem-body"><b>{{ d.title }}</b> — {{ d.cause }}<br><b>راه‌حل:</b> {{ d.fix }}</div>{% endif %}
+        {% if t.output %}<details><summary>خروجی</summary><pre dir="ltr">{{ t.output }}</pre></details>{% endif %}
+        {% if t.error %}<details><summary>خطا</summary><pre dir="ltr">{{ t.error }}</pre></details>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block scripts %}
+{% if e.status == 'running' %}
+<script>pollExecutionPage({{ e.id }});</script>
+{% endif %}
+{% endblock %}

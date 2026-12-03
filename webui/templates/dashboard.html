@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}داشبورد — کنسول مدیریت ریموت{% endblock %}
+{% block content %}
+<h1>داشبورد کلاینت‌ها</h1>
+
+<div class="toolbar">
+  <button class="btn" id="btn-refresh-status">🔄 بروزرسانی وضعیت</button>
+  <button class="btn" id="btn-discover">🔍 کشف از Active Directory</button>
+  <button class="btn" id="btn-add-client">➕ افزودن کلاینت</button>
+  <button class="btn" id="btn-groups">👥 مدیریت گروه‌ها</button>
+  <span class="spacer"></span>
+  <span id="online-stats" class="stats"></span>
+</div>
+
+<div class="toolbar filterbar">
+  <input type="search" id="f-search" placeholder="جستجوی نام/OS/IP…">
+  <select id="f-status">
+    <option value="">همه وضعیت‌ها</option>
+    <option value="online">آنلاین</option>
+    <option value="offline">آفلاین</option>
+    <option value="unknown">نامشخص</option>
+  </select>
+  <select id="f-ou">
+    <option value="">همه OUها</option>
+    {% for o in ous %}<option value="{{ o }}">{{ o }}</option>{% endfor %}
+  </select>
+  <span class="spacer"></span>
+  <button class="btn btn-danger" id="btn-run-all">▶ اجرا روی همه‌ی کلاینت‌ها</button>
+</div>
+
+<div class="selectionbar" id="selectionbar" hidden>
+  <b id="sel-count">0</b> کلاینت انتخاب شده
+  <button class="btn btn-primary btn-sm" id="btn-run-selected">⚡ اجرای تسک روی انتخاب‌شدگان</button>
+  <select id="assign-group"><option value="">افزودن به گروه…</option>
+    {% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-sm" id="btn-assign">افزودن</button>
+  <button class="btn btn-sm btn-danger" id="btn-delete-selected">حذف از کنسول</button>
+</div>
+
+{% if problems %}
+<details class="problems" open>
+  <summary>🛠️ کلاینت‌های مشکل‌دار ({{ problems | length }}) — تشخیص و راه‌حل</summary>
+  <div class="problem-list">
+  {% for c in problems %}
+    <div class="problem-item">
+      <b>{{ c.hostname }}</b>
+      {% set d = c.diag | from_json %}
+      {% if d %}
+        <span class="chip chip-red">{{ d.title }}</span>
+        <div class="problem-body">
+          <div><b>علت:</b> {{ d.cause }}</div>
+          <div><b>راه‌حل:</b> {{ d.fix }}</div>
+        </div>
+      {% else %}
+        <span class="chip chip-gray">بدون تشخیص خودکار</span>
+        <div class="problem-body"><code dir="ltr">{{ (c.last_error or '')[:300] }}</code></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</details>
+{% endif %}
+
+<div class="table-wrap">
+<table class="tbl" id="clients-table">
+  <thead><tr>
+    <th><input type="checkbox" id="check-all"></th>
+    <th>وضعیت</th><th>نام کلاینت</th><th>OS</th><th>CPU</th>
+    <th>RAM آزاد/کل</th><th>دیسک C آزاد</th><th>آنتی‌ویروس</th>
+    <th>آخرین بازدید</th><th>عملیات</th>
+  </tr></thead>
+  <tbody>
+  {% for c in clients %}
+    <tr data-host="{{ c.hostname }}" data-ou="{{ c.ou }}" data-status="{{ c.status }}">
+      <td><input type="checkbox" class="row-check" value="{{ c.hostname }}"></td>
+      <td data-f="status"><span class="chip chip-{{ c.status }}">{{ {'online':'آنلاین','offline':'آفلاین','unknown':'نامشخص'}[c.status] }}</span>
+          {% if c.last_error %}<span class="warn" title="{{ c.last_error }}">⚠️</span>{% endif %}</td>
+      <td data-f="host"><a href="{{ url_for('client_page', hostname=c.hostname) }}">{{ c.hostname }}</a></td>
+      <td data-f="os">{{ c.os or '—' }}</td>
+      <td data-f="cpu">{{ (c.cpu ~ '%') if c.cpu is not none else '—' }}</td>
+      <td data-f="ram">{% if c.ram_total %}{{ c.ram_free }} / {{ c.ram_total }} GB{% else %}—{% endif %}</td>
+      <td data-f="disk">{% if c.disk_c_total %}{{ c.disk_c_free }} GB{% else %}—{% endif %}</td>
+      <td data-f="av">{{ c.av_name or '—' }}</td>
+      <td data-f="seen">{{ c.last_seen or 'هرگز' }}</td>
+      <td class="actions">
+        <a class="btn btn-sm btn-primary" href="{{ url_for('client_page', hostname=c.hostname) }}">💻 پاورشل</a>
+        {% if is_admin %}<button type="button" class="btn btn-sm" data-vnc="{{ c.hostname }}" title="اتصال UltraVNC به صفحه‌ی کاربر">🖥️ VNC</button>{% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="empty">هنوز کلاینتی ثبت نشده — دکمه‌ی «کشف از Active Directory» یا «افزودن کلاینت» را بزنید.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<!-- ===== مودال افزودن کلاینت ===== -->
+<dialog id="dlg-add">
+  <h3>افزودن کلاینت به‌صورت دستی</h3>
+  <p class="hint">FQDN کامل توصیه می‌شود (مثل pc01.smrw.local)</p>
+  <input type="text" id="add-hostname" placeholder="pc01.smrw.local" dir="ltr">
+  <div class="modal-actions">
+    <button class="btn btn-primary" id="add-confirm">افزودن</button>
+    <button class="btn" data-close>انصراف</button>
+  </div>
+</dialog>
+
+<!-- ===== مودال گروه‌ها ===== -->
+<dialog id="dlg-groups">
+  <h3>مدیریت گروه‌ها</h3>
+  <div class="modal-actions">
+    <input type="text" id="new-group-name" placeholder="نام گروه جدید">
+    <button class="btn btn-primary" id="group-create">ساخت گروه</button>
+  </div>
+  <table class="tbl" id="groups-table"><thead><tr><th>گروه</th><th>تعداد</th><th></th></tr></thead><tbody></tbody></table>
+  <div class="modal-actions"><button class="btn" data-close>بستن</button></div>
+</dialog>
+
+<!-- ===== مودال اجرای تسک ===== -->
+<dialog id="dlg-run">
+  <h3 id="run-title">اجرای تسک</h3>
+  <p class="hint" id="run-targets"></p>
+  <div class="runmode">
+    <label><input type="radio" name="runmode" value="task" checked> تسک آماده</label>
+    <label><input type="radio" name="runmode" value="custom"> دستور سفارشی</label>
+  </div>
+  <div id="run-task-box">
+    <select id="run-task"></select>
+    <p class="hint" id="run-task-desc"></p>
+    <div id="run-params"></div>
+  </div>
+  <div id="run-custom-box" hidden>
+    <select id="run-shell"><option value="powershell">PowerShell</option><option value="cmd">CMD</option></select>
+    <textarea id="run-command" rows="6" dir="ltr" placeholder="Get-Process | Select -First 10"></textarea>
+  </div>
+  <label class="confirmbox" id="run-confirm-box" hidden>
+    <input type="checkbox" id="run-confirm"> می‌دانم این عملیات روی همه‌ی هدف‌های بالا اجرا می‌شود و تأیید می‌کنم.
+  </label>
+  <div class="modal-actions">
+    <button class="btn btn-primary" id="run-submit">▶ اجرا</button>
+    <button class="btn" data-close>بستن</button>
+  </div>
+  <div id="run-results"></div>
+</dialog>
+
+{% endblock %}

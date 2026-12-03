@@ -1,0 +1,225 @@
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+
+/* کنسول مدیریت ریموت — استایل RTL فارسی */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #f2f4f8; color: #1e2430;
+  font-family: Vazirmatn, Tahoma, "Segoe UI", sans-serif; font-size: 14px;
+}
+.container { max-width: 1280px; margin: 0 auto; padding: 16px 20px 60px; }
+h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 28px; }
+a { color: #1450b8; text-decoration: none; }
+code, pre, textarea[dir=ltr], input[dir=ltr] { font-family: Consolas, "Courier New", monospace; }
+
+/* نوار بالا */
+.topbar { display: flex; align-items: center; gap: 24px; background: #16233c; color: #fff;
+  padding: 10px 20px; position: sticky; top: 0; z-index: 10; }
+.topbar .brand { font-weight: 700; }
+.topbar .navlinks a { color: #cdd8ee; margin-inline-end: 18px; }
+.topbar .navlinks a:hover { color: #fff; }
+.topbar .userbox { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; }
+
+/* دکمه‌ها */
+.btn { display: inline-block; border: 1px solid #c6cedd; background: #fff; color: #1e2430;
+  border-radius: 8px; padding: 7px 14px; cursor: pointer; font: inherit; }
+.btn:hover { background: #eef2fa; }
+.btn-primary { background: #1450b8; border-color: #1450b8; color: #fff; }
+.btn-primary:hover { background: #104399; }
+.btn-danger { background: #b82330; border-color: #b82330; color: #fff; }
+.btn-danger:hover { background: #991c27; }
+.btn-ghost { background: transparent; border-color: #44557a; color: #cdd8ee; }
+.btn-sm { padding: 4px 10px; font-size: 12.5px; }
+.btn-block { width: 100%; margin-top: 12px; }
+button.danger, .taskbtn.danger { border-color: #e2a6ad; background: #fff5f5; }
+
+/* فلش پیام‌ها */
+.flash { border-radius: 8px; padding: 10px 14px; margin: 10px 0; border: 1px solid; }
+.flash-error { background: #fdecec; border-color: #eab8bc; color: #8c1d27; }
+.flash-warn { background: #fff6e0; border-color: #ecd39a; color: #7a5b12; }
+.flash-message { background: #e8f4ea; border-color: #b9ddc1; color: #1d5c2b; }
+
+/* فرم ورود/کارت‌ها */
+.auth-card { max-width: 440px; margin: 40px auto; background: #fff; border: 1px solid #dfe4ee;
+  border-radius: 14px; padding: 26px 28px; box-shadow: 0 6px 24px rgba(20,35,70,.06); }
+.auth-card.wide { max-width: 760px; }
+.auth-card label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 13px; }
+.auth-card input[type=text], .auth-card input[type=password], input[type=search],
+select, textarea { width: 100%; border: 1px solid #c6cedd; border-radius: 8px;
+  padding: 8px 10px; font: inherit; background: #fff; }
+textarea { resize: vertical; }
+.hint { color: #5a6579; font-size: 12.5px; }
+.qr { text-align: center; margin: 12px 0; }
+.qr svg { width: 180px; height: 180px; }
+.secret-box { background: #101725; color: #7ee2a8; border-radius: 8px; padding: 10px;
+  text-align: center; font-size: 16px; letter-spacing: 2px; }
+
+/* ابزارک‌ها */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.toolbar .spacer { flex: 1; }
+.filterbar input[type=search] { width: 240px; }
+.filterbar select { width: auto; }
+.stats { color: #40506e; font-size: 13px; }
+.chip { display: inline-block; border-radius: 20px; padding: 2px 10px; font-size: 12px; }
+.chip-online, .chip-ok { background: #e2f4e6; color: #1d6b2e; }
+.chip-offline, .chip-red, .chip-failed { background: #fde5e7; color: #9c1f2a; }
+.chip-unknown, .chip-gray, .chip-pending { background: #e8ebf2; color: #4a5468; }
+
+/* جدول */
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; }
+.tbl { width: 100%; border-collapse: collapse; background: #fff; }
+.tbl th, .tbl td { padding: 9px 12px; border-bottom: 1px solid #eef1f7; text-align: right; }
+.tbl th { background: #f7f9fc; font-size: 12.5px; color: #44506a; position: sticky; top: 0; }
+.tbl tr:hover td { background: #f6f8fc; }
+.tbl .empty { text-align: center; color: #6b7590; padding: 30px; }
+.tbl .actions { white-space: nowrap; }
+.tbl .det { max-width: 420px; font-size: 12px; color: #44506a; word-break: break-word; }
+.warn { cursor: help; }
+
+/* مودال‌ها */
+dialog { border: 1px solid #dfe4ee; border-radius: 14px; padding: 20px 24px; width: 640px;
+  max-width: 92vw; box-shadow: 0 18px 60px rgba(10,20,50,.25); }
+dialog::backdrop { background: rgba(15,23,42,.45); }
+dialog h3 { margin-top: 0; }
+.modal-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+.runmode { display: flex; gap: 20px; margin: 10px 0; }
+.runmode label { display: flex; gap: 6px; align-items: center; }
+.confirmbox { display: flex; gap: 8px; align-items: flex-start; background: #fff6e0;
+  border: 1px solid #ecd39a; border-radius: 8px; padding: 10px; margin-top: 12px; }
+#run-command { width: 100%; font-size: 13px; }
+#run-task { margin-top: 6px; }
+#run-results { margin-top: 14px; }
+.res-row { border-top: 1px solid #eef1f7; padding: 8px 4px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.res-row pre { background: #101725; color: #d7e3f7; border-radius: 8px; padding: 10px;
+  max-height: 240px; overflow: auto; width: 100%; font-size: 12px; margin: 6px 0 0; }
+
+/* صفحه‌ی کلاینت */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 14px 0; }
+.card { background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; padding: 12px 14px; }
+.card-k { font-size: 12px; color: #5a6579; margin-bottom: 4px; }
+.card-v { font-weight: 600; word-break: break-word; }
+.custom-run { display: grid; gap: 10px; background: #fff; border: 1px solid #dfe4ee;
+  border-radius: 12px; padding: 14px; }
+.custom-run select { width: 180px; }
+.taskcat { background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; padding: 10px 16px; margin: 10px 0; }
+.taskcat summary { cursor: pointer; font-weight: 700; }
+.taskgrid { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 2px; }
+.taskbtn { border: 1px solid #c6cedd; background: #f8fafd; border-radius: 8px; padding: 7px 12px;
+  cursor: pointer; font: inherit; font-size: 13px; }
+.taskbtn:hover { background: #e9eefb; }
+.console-wrap { background: #101725; border-radius: 12px; padding: 6px; }
+.console-wrap pre { color: #d7e3f7; margin: 0; padding: 12px; max-height: 420px; overflow: auto;
+  font-size: 12.5px; white-space: pre-wrap; word-break: break-word; }
+
+/* کلاینت‌های مشکل‌دار */
+.problems { background: #fff; border: 1px solid #ecd39a; border-radius: 12px; padding: 8px 16px; margin: 12px 0; }
+.problems summary { cursor: pointer; font-weight: 700; }
+.problem-item { border-top: 1px solid #f1e5c8; padding: 10px 2px; }
+.problem-item:first-child { border-top: 0; }
+.problem-body { margin-top: 6px; font-size: 13px; color: #44506a; line-height: 1.9; }
+
+/* انتخاب و توست */
+.selectionbar { background: #eaf1ff; border: 1px solid #bcd0f7; border-radius: 10px;
+  padding: 10px 14px; display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
+.selectionbar select { width: auto; }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: #16233c; color: #fff; border-radius: 10px; padding: 10px 18px; z-index: 50;
+  box-shadow: 0 8px 30px rgba(0,0,0,.35); max-width: 80vw; }
+#toast.err { background: #b82330; }
+.inline { display: inline; }
+.grid-form { display: grid; grid-template-columns: 130px 1fr; gap: 10px; align-items: center; }
+.grid-form label { font-weight: 600; font-size: 13px; }
+.grid-form .chk { grid-column: 2; display: flex; gap: 6px; }
+.outcell { max-width: 420px; }
+.outcell pre { font-size: 12px; max-height: 260px; overflow: auto; }
+details pre { background: #101725; color: #d7e3f7; border-radius: 8px; padding: 10px; white-space: pre-wrap; }
+
+/* ===== ترمینال PowerShell ===== */
+.term { background: #012456; color: #eeedf0; border-radius: 10px; padding: 10px 12px;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 13px;
+  line-height: 1.45; height: 460px; overflow-y: auto; cursor: text; direction: ltr; text-align: left; }
+.term-screen { white-space: pre-wrap; word-break: break-word; }
+.term .t-line { margin: 0; }
+.term .t-cmd { color: #fff; }
+.term .t-err { color: #ff6b6b; }
+.term .t-dim { color: #8fa6c9; }
+.term .t-diag { color: #ffd166; font-family: Vazirmatn, Tahoma, sans-serif; direction: rtl; text-align: right; }
+.term .t-wait { color: #8fa6c9; }
+.term-inputline { display: flex; align-items: flex-start; gap: 0; }
+.term-prompt { white-space: pre; color: #fff; flex: none; }
+.term-inputline textarea { flex: 1; min-width: 40px; background: transparent; color: #fff; border: 0;
+  outline: 0; resize: none; font: inherit; line-height: inherit; padding: 0; margin: 0;
+  overflow: hidden; direction: ltr; text-align: left; caret-color: #fff; }
+.term-inputline textarea:disabled { opacity: .55; }
+.term-tools { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.term-tools .hint { color: #6a7691; font-size: 12px; }
+
+/* ===== صفحه‌ی مدیریت تسک‌ها ===== */
+.tasks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.task-cat { margin: 22px 0 8px; font-size: 17px; }
+.task-row { background: #fff; border: 1px solid #dfe4ee; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+.task-row.is-hidden { opacity: .55; }
+.task-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.task-name { margin-inline-end: 6px; }
+.task-desc { color: #4a5468; font-size: 13px; margin-top: 4px; }
+.task-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.task-cmd { margin: 8px 0 0; background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px 12px;
+  font-size: 12.5px; line-height: 1.5; max-height: 380px; overflow: auto; white-space: pre; text-align: left; direction: ltr; }
+.dlg-wide { width: min(1000px, 96vw); max-height: 94vh; overflow-y: auto; }
+.te-grid { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr; gap: 10px 12px; align-items: end; }
+.te-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.te-grid .te-wide { grid-column: 1 / -1; }
+.te-grid .te-check { flex-direction: row; align-items: center; gap: 8px; }
+.te-params-wrap { overflow-x: auto; }
+.te-params input[type=text] { width: 100%; min-width: 90px; }
+#te-cmd { width: 100%; font-size: 12.5px; line-height: 1.5; direction: ltr; text-align: left; }
+.te-test { margin-top: 12px; padding: 10px 12px; background: #f6f8fc; border: 1px solid #dfe4ee; border-radius: 10px; }
+#te-out { margin: 8px 0 0; background: #012456; color: #eeedf0; padding: 10px; border-radius: 8px;
+  max-height: 280px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; text-align: left; }
+.te-versions { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.err-text { color: #b82330; }
+@media (max-width: 760px) { .te-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ویژگی hidden باید روی هر استایل display برنده باشد (مثلاً دکمه‌های .btn) */
+[hidden] { display: none !important; }
+
+/* ===== صفحه‌های مدیریتی (زمان‌بندی، موجودی، هشدار، انطباق، نرم‌افزار) ===== */
+.nav-badge { background: #d93a46; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 11px; margin-inline-start: 4px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid #dfe4ee; border-radius: 10px; background: #fff; margin-top: 10px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.tab { border: 1px solid #cfd6e4; background: #fff; border-radius: 8px 8px 0 0; padding: 7px 14px; cursor: pointer; font: inherit; }
+.tab.on { background: #1d4fb7; color: #fff; border-color: #1d4fb7; }
+.fd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-bottom: 8px; }
+.fd-row { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.fd-row > span:first-child { font-weight: 600; }
+.fd-wide { grid-column: 1 / -1; }
+.fd-check { flex-direction: row; align-items: center; gap: 8px; }
+.fd-custom { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.fd-custom .fd-row { flex: 1 1 100%; }
+.fd-custom .fd-check { display: inline-flex; margin-inline-end: 12px; }
+.tp { display: flex; flex-direction: column; gap: 6px; }
+.tp-sub { display: grid; gap: 4px; }
+.tp-sub select[multiple] { width: 100%; }
+.bar { display: flex; height: 18px; border-radius: 9px; overflow: hidden; background: #e8ecf4; min-width: 160px; }
+.bar span { color: #fff; font-size: 11px; text-align: center; line-height: 18px; }
+.bar-ok { background: #1f9d55; } .bar-bad { background: #d93a46; } .bar-unk { background: #8a94a8; }
+.kv { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin-bottom: 10px; font-size: 13px; }
+#remote-box, #inv-box { margin-top: 18px; }
+#remote-sessions { margin-top: 8px; }
+@media (max-width: 760px) { .fd-grid { grid-template-columns: 1fr; } }
